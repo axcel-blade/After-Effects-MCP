@@ -16,7 +16,10 @@ async function main(): Promise<void> {
     return;
   }
   if (command === "install-bridge") {
-    console.error(await installScript());
+    const options = process.argv.slice(3);
+    const unknown = options.find((option) => option !== "--allow-file-access");
+    if (unknown) throw new Error(`Unknown option "${unknown}". install-bridge knows --allow-file-access.`);
+    console.error(await installScript({ allowFileAccess: options.length > 0 }));
     return;
   }
   if (command) throw new Error(`Unknown command "${command}". Run without arguments to start the server, or use install-bridge or build-bridge.`);

@@ -13,7 +13,7 @@ Tool inputs come from an AI model, which may have read untrusted content. The se
 - Your open project is saved only by `save_project`, and changes can be undone in After Effects.
 
 After Effects' setting **Allow Scripts to Write Files and Access Network** must be on. It applies to every script in After Effects, not only
-to this one, so run only scripts you trust. The path limits are checked by the server.
+to this one, so run only scripts you trust. Setup turns it on only after you say yes or pass `--allow-file-access`. The path limits are checked by the server.
 
 ## Recommendations
 

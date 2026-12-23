@@ -21,5 +21,6 @@ To add the server to a client, see [CLIENTS.md](CLIENTS.md).
 | `-Archive file.zip` | `--archive file.zip` | | Install from a local release ZIP |
 | `-NoClients` | `--no-clients` | `AFTER_EFFECTS_MCP_CONFIGURE_CLIENTS=0` | Leave MCP client configs alone |
 | `-NoBridge` | `--no-bridge` | `AFTER_EFFECTS_MCP_INSTALL_BRIDGE=0` | Do not install the bridge script |
+| `-AllowFileAccess` | `--allow-file-access` | `AFTER_EFFECTS_MCP_ALLOW_FILE_ACCESS=1` | Turn on After Effects' file access setting without asking. `0` leaves it as it is |
 
 The install folder's contents are replaced on every run, except `.env`. Use a folder of its own.

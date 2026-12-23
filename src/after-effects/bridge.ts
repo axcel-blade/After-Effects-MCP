@@ -132,7 +132,7 @@ export class Bridge {
     }
     throw new BridgeError(
       "NOT_CONNECTED",
-      "The bridge script is not answering. Start After Effects and close any dialog in it. The setting Preferences > Scripting & Expressions > Allow Scripts to Write Files and Access Network must be on. If it is, install the script with install-bridge and restart After Effects.",
+      "The bridge script is not answering. Start After Effects and close any dialog in it. The setting Preferences > Scripting & Expressions > Allow Scripts to Write Files and Access Network must be on; install-bridge --allow-file-access turns it on while After Effects is closed. If it is on, install the script with install-bridge and restart After Effects.",
     );
   }
 }

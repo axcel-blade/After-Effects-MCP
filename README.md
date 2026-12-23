@@ -42,7 +42,8 @@ You can also install [from source](docs/INSTALLATION.md#from-source).
 
 The installer adds the bridge script to After Effects and registers the server with the AI clients it finds. Then:
 
-1. In After Effects, turn on **Preferences > Scripting & Expressions > Allow Scripts to Write Files and Access Network**, and restart it.
+1. The installer asks whether to turn on After Effects' setting **Allow Scripts to Write Files and Access Network**, which the bridge needs. If you
+   said no, turn it on in **Preferences > Scripting & Expressions**. Restart After Effects.
 2. Restart your AI client and ask: *"Check the After Effects status, then describe the open composition."*
 
 ## Tools

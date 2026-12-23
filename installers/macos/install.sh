@@ -17,6 +17,7 @@
 #   --archive FILE                                            use a local release zip (offline / CI)
 #   --no-clients        AFTER_EFFECTS_MCP_CONFIGURE_CLIENTS=0   do not touch any MCP client config
 #   --no-bridge         AFTER_EFFECTS_MCP_INSTALL_BRIDGE=0      do not install the bridge script
+#   --allow-file-access AFTER_EFFECTS_MCP_ALLOW_FILE_ACCESS=1   let After Effects scripts write files, without asking (0: leave the setting)
 set -euo pipefail
 
 REPO="axcel-blade/After-Effects-MCP"
@@ -27,6 +28,7 @@ CONFIGURE_CLIENTS=true
 [[ "${AFTER_EFFECTS_MCP_CONFIGURE_CLIENTS:-1}" == "0" ]] && CONFIGURE_CLIENTS=false
 INSTALL_BRIDGE=true
 [[ "${AFTER_EFFECTS_MCP_INSTALL_BRIDGE:-1}" == "0" ]] && INSTALL_BRIDGE=false
+ALLOW_FILES="${AFTER_EFFECTS_MCP_ALLOW_FILE_ACCESS:-}"
 SERVER_NAME="after-effects"
 
 while [[ $# -gt 0 ]]; do
@@ -36,7 +38,8 @@ while [[ $# -gt 0 ]]; do
     --archive) ARCHIVE="$2"; shift 2 ;;
     --no-clients) CONFIGURE_CLIENTS=false; shift ;;
     --no-bridge) INSTALL_BRIDGE=false; shift ;;
-    -h|--help) sed -n '2,21p' "$0"; exit 0 ;;
+    --allow-file-access) ALLOW_FILES=1; shift ;;
+    -h|--help) sed -n '2,22p' "$0"; exit 0 ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -140,7 +143,16 @@ ok "After Effects MCP $INSTALLED$([[ "$FROM_SOURCE" == true ]] && echo ' (built 
 
 if [[ "$INSTALL_BRIDGE" == true ]]; then
   step "Installing the bridge script"
-  node "$ENTRY" install-bridge || die "Could not install the bridge script"
+  # Piped into bash, the script itself is on stdin, so ask on the terminal.
+  if [[ -z "$ALLOW_FILES" && -z "${CI:-}" ]] && { : </dev/tty; } 2>/dev/null; then
+    echo '  The bridge needs the After Effects setting "Allow Scripts to Write Files and Access Network".'
+    echo "  It applies to every script you run in After Effects, so run only scripts you trust."
+    read -r -p "  Quit After Effects first. Turn the setting on now? [y/N] " ANSWER </dev/tty || ANSWER=""
+    [[ "$ANSWER" == [yY]* ]] && ALLOW_FILES=1
+  fi
+  OPTIONS=()
+  [[ "$ALLOW_FILES" == "1" ]] && OPTIONS=(--allow-file-access)
+  node "$ENTRY" install-bridge ${OPTIONS[@]+"${OPTIONS[@]}"} || die "Could not install the bridge script"
 fi
 
 # ---------------------------------------------------------------- MCP clients
@@ -235,5 +247,4 @@ fi
 
 echo
 printf '\033[32mAfter Effects MCP installed in %s\033[0m\n' "$INSTALL_DIR"
-echo "In After Effects, turn on Preferences > Scripting & Expressions > Allow Scripts to Write Files and Access Network. Then restart it."
 echo "Check the setup with: bash \"$INSTALL_DIR/scripts/diagnostics.sh\""

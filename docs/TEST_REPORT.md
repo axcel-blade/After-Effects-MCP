@@ -8,7 +8,7 @@
 | Check | Result |
 |---|---|
 | Type check, lint and build | Pass |
-| 32 tests against a simulated After Effects ([TESTING.md](TESTING.md)) | Pass |
+| 33 tests against a simulated After Effects ([TESTING.md](TESTING.md)) | Pass |
 | The built server starts and lists 41 tools | Pass |
 
 ## In After Effects
@@ -32,5 +32,6 @@ Sample file: [Sintel trailer, 480p](https://download.blender.org/durian/trailer/
 ## Not tested
 
 - Loading the bridge script from the Startup folder when After Effects starts. In this test it was loaded into the running application.
+- `install-bridge --allow-file-access` followed by a start of After Effects. The change to the file is tested on a copy of real preferences.
 - After Effects 2022 to 2026.
 - Installing from the release ZIP, and anything on macOS except the syntax of its scripts.

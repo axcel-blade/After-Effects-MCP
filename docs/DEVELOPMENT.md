@@ -12,7 +12,7 @@ pnpm install
 | `pnpm test` | All tests that do not need After Effects |
 | `pnpm test:e2e` | Checks in the running After Effects ([TESTING.md](TESTING.md)) |
 | `pnpm docs:tools` | Regenerate [TOOLS.md](TOOLS.md). CI fails if it is out of date. |
-| `pnpm install-bridge` | Build the script and copy it to After Effects' startup folder |
+| `pnpm install-bridge` | Build the script and copy it to After Effects' startup folder. `--allow-file-access` also turns on the setting it needs |
 | `pnpm pack:release` | Build the release ZIP in `release/`. Run `pnpm build` first. |
 | `pnpm smoke` | Check that the built server starts |
 | `pnpm --dir site install`, then `pnpm --dir site dev` | Run the install site |

@@ -16,6 +16,7 @@
     AFTER_EFFECTS_MCP_DIR=D:\Tools\AfterEffectsMCP   install folder
     AFTER_EFFECTS_MCP_CONFIGURE_CLIENTS=0   do not touch any MCP client config (prints the snippet)
     AFTER_EFFECTS_MCP_INSTALL_BRIDGE=0   do not install the bridge script
+    AFTER_EFFECTS_MCP_ALLOW_FILE_ACCESS=1   let After Effects scripts write files, without asking (0: leave the setting)
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File install.ps1 -Version 1.0.0 -NoClients
 #>
@@ -28,7 +29,9 @@ param(
   # Skip all MCP client configuration.
   [switch]$NoClients,
   # Do not install the bridge script.
-  [switch]$NoBridge
+  [switch]$NoBridge,
+  # Turn on After Effects' "Allow Scripts to Write Files and Access Network" without asking.
+  [switch]$AllowFileAccess
 )
 $fromSource = $false
 $ErrorActionPreference = 'Stop'
@@ -42,6 +45,9 @@ function Stop-Install($m) { Write-Host "  !!  $m" -ForegroundColor Red; throw $m
 if (-not $InstallDir) { $InstallDir = Join-Path $env:LOCALAPPDATA 'AfterEffectsMCP' }
 $configureClients = (-not $NoClients) -and $env:AFTER_EFFECTS_MCP_CONFIGURE_CLIENTS -ne '0'
 $installBridge = (-not $NoBridge) -and $env:AFTER_EFFECTS_MCP_INSTALL_BRIDGE -ne '0'
+$allowFiles = $AllowFileAccess -or $env:AFTER_EFFECTS_MCP_ALLOW_FILE_ACCESS -eq '1'
+# Checked here, because CI is set further down to keep pnpm quiet.
+$canAsk = (-not $env:CI) -and [Environment]::UserInteractive -and (-not [Console]::IsInputRedirected)
 $ServerName = 'after-effects'
 
 # ---------------------------------------------------------------- MCP client registration
@@ -292,8 +298,14 @@ try {
 
   if ($installBridge) {
     Write-Step 'Installing the bridge script'
+    if (-not $allowFiles -and $env:AFTER_EFFECTS_MCP_ALLOW_FILE_ACCESS -ne '0' -and $canAsk) {
+      Write-Host '  The bridge needs the After Effects setting "Allow Scripts to Write Files and Access Network".'
+      Write-Host '  It applies to every script you run in After Effects, so run only scripts you trust.'
+      $allowFiles = (Read-Host '  Quit After Effects first. Turn the setting on now? [y/N]') -match '^\s*y'
+    }
+    $option = if ($allowFiles) { '--allow-file-access' } else { '' }
     # Windows PowerShell turns stderr from a program into errors, so send it to stdout inside cmd.
-    $out = & cmd /c "node ""$entry"" install-bridge 2>&1"
+    $out = & cmd /c "node ""$entry"" install-bridge $option 2>&1"
     if ($LASTEXITCODE -ne 0) { Stop-Install "Could not install the bridge script: $out" }
     # Says what to do next, also when After Effects was not found.
     $out | ForEach-Object { Write-Host "  $_" }
@@ -312,7 +324,6 @@ try {
 
   Write-Host ''
   Write-Host "After Effects MCP installed in $InstallDir" -ForegroundColor Green
-  Write-Host 'In After Effects, turn on Preferences > Scripting & Expressions > Allow Scripts to Write Files and Access Network. Then restart it.'
   Write-Host "Check the setup with: powershell -ExecutionPolicy Bypass -File `"$InstallDir\scripts\diagnostics.ps1`""
 } finally {
   Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue

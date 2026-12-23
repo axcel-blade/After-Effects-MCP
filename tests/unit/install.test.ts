@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
@@ -13,7 +13,7 @@ afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
 it("installs the script for every supported version", async () => {
   for (const name of ["18.4", "24.0", "27.0", "Logs"]) mkdirSync(join(dir, name));
-  const message = await installScript(dir, join(dir, "built.jsx"));
+  const message = await installScript({ settings: dir, built: join(dir, "built.jsx") });
   const target = (v: string) => join(dir, v, "Scripts", "Startup", SCRIPT_NAME);
   expect([target("24.0"), target("27.0"), target("18.4"), target("Logs")].map(existsSync)).toEqual([true, true, false, false]);
   expect(readFileSync(target("27.0"), "utf8")).toContain("commands.status");
@@ -21,7 +21,7 @@ it("installs the script for every supported version", async () => {
 });
 
 it("explains what to do when After Effects was never started", async () => {
-  expect(await installScript(join(dir, "none"), join(dir, "built.jsx"))).toContain("Run Script File");
+  expect(await installScript({ settings: join(dir, "none"), built: join(dir, "built.jsx") })).toContain("Run Script File");
 });
 
 it("offers the blending modes that the script knows", () => {
@@ -36,4 +36,22 @@ it("escapes / inside brackets, where ExtendScript would end the regular expressi
       for (const [set] of pattern!.matchAll(/\[(?:\\.|[^\]\\])*\]/g)) expect(set.replace(/\\./g, ""), `${name}: ${pattern}`).not.toContain("/");
     }
   }
+});
+
+it("turns on file access only when asked and After Effects is closed, and changes nothing else", async () => {
+  mkdirSync(join(dir, "27.0"));
+  const path = join(dir, "27.0", "Adobe After Effects 27.0 Prefs.txt");
+  const prefs = (value: number) => Buffer.from(`["Main Pref Section v2"]\r\n\t"Before" = "\xe9"\r\n\t"Pref_SCRIPTING_FILE_NETWORK_SECURITY" = "${value}"\r\n\t"After" = "0"\r\n`, "latin1");
+  const install = (allowFileAccess: boolean, open: boolean) =>
+    installScript({ settings: dir, built: join(dir, "built.jsx"), allowFileAccess, running: () => Promise.resolve(open) });
+  writeFileSync(path, prefs(0));
+
+  expect(await install(false, false)).toContain("turn on Preferences");
+  expect(await install(true, true)).toContain("After Effects is open");
+  expect(readFileSync(path)).toEqual(prefs(0));
+
+  expect(await install(true, false)).toContain("Scripts are allowed to write files");
+  expect(readFileSync(path)).toEqual(prefs(1));
+  expect(readFileSync(`${path}.after-effects-mcp.bak`)).toEqual(prefs(0));
+  expect(await install(false, true)).toContain("Scripts are allowed to write files");
 });

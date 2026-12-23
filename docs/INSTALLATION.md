@@ -45,11 +45,15 @@ config to add to your [MCP client](CLIENTS.md).
 The installers copy the bridge script to `Scripts/Startup` in After Effects' settings folder, for every version that has been started once.
 On Windows that is `%APPDATA%\Adobe\After Effects\<version>`, on macOS `~/Library/Preferences/Adobe/After Effects/<version>`.
 
-1. In After Effects, leave the Home screen with **New project**, because Preferences is disabled there. Open
-   **Edit > Preferences > Scripting & Expressions** (macOS: **After Effects > Settings**) and turn on
-   **Allow Scripts to Write Files and Access Network**. The script needs it to answer the server. It applies to every script you run in
-   After Effects, so run only scripts you trust.
-2. Restart After Effects.
+The script needs After Effects' setting **Allow Scripts to Write Files and Access Network** to answer the server. It applies to every script
+you run in After Effects, so run only scripts you trust. Turn it on in one of these ways, then restart After Effects:
+
+- **During the install:** quit After Effects and answer `y` when the installer asks.
+- **With a command:** quit After Effects and run `pnpm install-bridge --allow-file-access` in the project folder, or
+  `node dist/index.js install-bridge --allow-file-access` in the install folder. It keeps a backup of the preferences file, ending in
+  `.after-effects-mcp.bak`, and changes nothing while After Effects is open.
+- **By hand:** leave the Home screen with **New project**, because Preferences is disabled there. Open
+  **Edit > Preferences > Scripting & Expressions** (macOS: **After Effects > Settings**), tick the setting and click **OK**.
 
 After you install a new After Effects version, start it once and run `pnpm install-bridge` (or the installer) again.
 

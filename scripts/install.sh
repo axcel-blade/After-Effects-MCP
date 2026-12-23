@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Installs dependencies, builds the server, installs the bridge script and prints the MCP client configuration.
-#   ./scripts/install.sh [--no-bridge]
+#   ./scripts/install.sh [--no-bridge | --allow-file-access]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -9,9 +9,14 @@ command -v pnpm >/dev/null || { echo "pnpm is required: run 'corepack enable' or
 
 pnpm install --frozen-lockfile
 pnpm build
-[[ "${1:-}" == "--no-bridge" ]] || pnpm install-bridge
+case "${1:-}" in
+  --no-bridge) ;;
+  --allow-file-access) pnpm install-bridge --allow-file-access ;;
+  "") pnpm install-bridge ;;
+  *) echo "Unknown option: $1" >&2; exit 2 ;;
+esac
 
 echo
 echo "Add this to your MCP client config, such as ~/Library/Application Support/Claude/claude_desktop_config.json:"
 node -p 'JSON.stringify({ mcpServers: { "after-effects": { command: "node", args: [process.argv[1]] } } }, null, 2)' "$PWD/dist/index.js"
-echo "In After Effects, turn on Preferences > Scripting & Expressions > Allow Scripts to Write Files and Access Network, and restart it. Then run ./scripts/diagnostics.sh to check the connection."
+echo "Restart After Effects, then run ./scripts/diagnostics.sh to check the connection."

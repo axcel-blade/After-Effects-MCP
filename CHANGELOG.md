@@ -6,4 +6,5 @@
   properties, keyframes, expressions, effects, markers, frame previews and rendering.
 - Bridge script that runs inside After Effects and carries out the server's requests.
 - Long renders continue in the background.
+- Setup can turn on the After Effects setting that lets scripts write files, after asking.
 - `install-bridge` command, installers for Windows and macOS, and an install site.
