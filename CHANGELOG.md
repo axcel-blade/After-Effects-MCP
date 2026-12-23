@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.1.0 — 2026-12-23
+
 ### Added
 
 - The macOS installer installs Node.js and pnpm if they are missing. Node.js needs Homebrew.
