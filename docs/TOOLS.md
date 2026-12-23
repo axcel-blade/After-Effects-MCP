@@ -293,7 +293,7 @@ _Read-only._
 
 ## `add_shape`
 
-Add a shape with its fill and stroke to a shape layer. Positions are from the layer's center. Returns the paths of its properties for animating.
+Add a shape with its fill and stroke to a shape layer. It goes behind the layer's earlier shapes, so add the front one first. Positions are from the layer's center. Returns the paths of its properties for animating.
 
 _Makes changes._
 

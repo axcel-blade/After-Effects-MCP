@@ -86,6 +86,12 @@ commands.add_layer = function (params) {
       break;
     case "text":
       layer = comp.layers.addText((params.text || "").replace(/\r?\n/g, "\r"));
+      // After Effects gives new text the style of the text that was selected last.
+      var source = layer.property("ADBE Text Properties").property("ADBE Text Document");
+      var doc = source.value;
+      doc.resetCharStyle();
+      doc.resetParagraphStyle();
+      source.setValue(doc);
       break;
     case "shape":
       layer = comp.layers.addShape();

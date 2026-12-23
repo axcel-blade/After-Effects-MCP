@@ -92,8 +92,19 @@ class KeyframeEase {
   constructor(readonly speed: number, readonly influence: number) {}
 }
 
+const TEXT_STYLE = {
+  font: "ArialMT", fontSize: 36, applyFill: true, fillColor: [1, 1, 1], applyStroke: false, strokeColor: [0, 0, 0], strokeWidth: 0, tracking: 0, autoLeading: true, leading: 0,
+};
+/** As in After Effects: the Character panel follows the text that was styled last, and new text starts with its style. */
+let characterPanel = {};
 const textDocument = (text: string) => ({
-  text, font: "ArialMT", fontSize: 36, applyFill: true, fillColor: [1, 1, 1], applyStroke: false, strokeColor: [0, 0, 0], strokeWidth: 0, tracking: 0, autoLeading: true, leading: 0,
+  ...TEXT_STYLE,
+  ...characterPanel,
+  text,
+  resetCharStyle() {
+    Object.assign(this, TEXT_STYLE);
+  },
+  resetParagraphStyle() {},
 });
 
 /** A property or a group of them. */
@@ -158,6 +169,7 @@ export class Prop {
   setValue(value: any) {
     if (this.numKeys) throw new Error("setValue on a property with keyframes");
     this.value = value;
+    if (this.propertyValueType === PropertyValueType.TEXT_DOCUMENT) characterPanel = { ...value };
     this.isModified = true;
   }
   setValueAtTime(time: number, value: any) {
@@ -188,6 +200,13 @@ export class Prop {
 }
 
 const leaf = (name: string, matchName: string, type: string, value: any) => new Prop(name, matchName, PropertyType.PROPERTY!, PropertyValueType[type], value);
+/** As in After Effects, where even reading such a value is an error. */
+const unreadable = (name: string, matchName: string) =>
+  Object.defineProperty(leaf(name, matchName, "CUSTOM_VALUE", undefined), "value", {
+    get: () => {
+      throw new Error("This propertyValueType CUSTOM_VALUE has not been implemented.");
+    },
+  });
 const group = (name: string, matchName: string, ...children: Prop[]) => new Prop(name, matchName, PropertyType.NAMED_GROUP!).add(...children);
 const indexed = (name: string, matchName: string, factory: Prop["factory"]) => Object.assign(new Prop(name, matchName, PropertyType.INDEXED_GROUP!), { factory });
 
@@ -208,7 +227,7 @@ const vectorGroup = () =>
 const mask = () =>
   Object.assign(group("Mask 1", "ADBE Mask Atom", leaf("Mask Path", "ADBE Mask Shape", "SHAPE", new Shape()), leaf("Mask Feather", "ADBE Mask Feather", "TwoD", [0, 0]),
     leaf("Mask Opacity", "ADBE Mask Opacity", "OneD", 100), leaf("Mask Expansion", "ADBE Mask Offset", "OneD", 0)), { maskMode: MaskMode.ADD, inverted: false });
-const blur = () => group("Gaussian Blur", "ADBE Gaussian Blur 2", leaf("Blurriness", "ADBE Gaussian Blur 2-0001", "OneD", 0), leaf("Gradient", "custom", "CUSTOM_VALUE", undefined));
+const blur = () => group("Gaussian Blur", "ADBE Gaussian Blur 2", leaf("Blurriness", "ADBE Gaussian Blur 2-0001", "OneD", 0), unreadable("Gradient", "custom"));
 
 let nextId = 1;
 

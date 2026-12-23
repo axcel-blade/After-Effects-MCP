@@ -67,6 +67,9 @@ describe("layers", () => {
     const { id } = await add("text", { text: "Hi" });
     const styled = await h.call("set_text", { layerId: id, text: "Hello", font: "Arial-BoldMT", size: 90, color: "#00FF00", strokeColor: "#000000", align: "center", centerAnchor: true });
     expect(styled).toMatchObject({ text: "Hello", font: "Arial-BoldMT", size: 90, color: [0, 1, 0], strokeWidth: 2, bounds: { width: 200 } });
+    await h.call("set_text", { layerId: id, tracking: 160 });
+    const next = await add("text", { text: "Plain" });
+    expect(await h.call("set_text", { layerId: next.id, text: "Plain" })).toMatchObject({ font: "ArialMT", size: 36, tracking: 0, color: [1, 1, 1] });
     await expect(h.call("set_text", { layerId: id, font: "Nope" })).rejects.toThrow("FONT_NOT_FOUND");
     expect((await h.call("list_fonts", { query: "bold" })).fonts).toEqual([{ font: "Arial-BoldMT", family: "Arial", style: "Bold" }]);
   });
