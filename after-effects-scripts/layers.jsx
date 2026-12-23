@@ -25,7 +25,13 @@ function setLayerFields(layer, params) {
   if (has(params.name)) layer.name = params.name;
   if (has(params.stretch)) layer.stretch = params.stretch;
   if (has(params.start)) layer.startTime = params.start;
-  if (has(params["in"])) layer.inPoint = params["in"];
+  if (has(params["in"])) {
+    var out = has(params["out"]) ? params["out"] : layer.outPoint;
+    if (layer.stretch > 0 && params["in"] >= out) fail("INVALID_INPUT", "in must be before out (" + out + ")");
+    // Changing the in point moves the out point too.
+    layer.inPoint = params["in"];
+    layer.outPoint = out;
+  }
   if (has(params["out"])) layer.outPoint = params["out"];
   if (has(params.enabled)) layer.enabled = params.enabled;
   if (has(params.audioEnabled)) layer.audioEnabled = params.audioEnabled;
@@ -166,6 +172,7 @@ commands.split_layer = function (params) {
   if (params.time <= start || params.time >= end) fail("INVALID_INPUT", "The time must be inside the layer, between " + start + " and " + end);
   var second = layer.duplicate();
   second.inPoint = params.time;
+  second.outPoint = end;
   layer.outPoint = params.time;
   return { layers: [describeLayer(layer), describeLayer(second)] };
 };
@@ -247,8 +254,10 @@ commands.list_fonts = function (params) {
   var fonts = [];
   var total = 0;
   // allFonts holds one list of fonts per family.
-  for (var f = 0; f < app.fonts.allFonts.length; f++) {
-    var family = app.fonts.allFonts[f];
+  // Reading the list from After Effects is slow, so do it once.
+  var families = app.fonts.allFonts;
+  for (var f = 0; f < families.length; f++) {
+    var family = families[f];
     for (var i = 0; i < family.length; i++) {
       var font = family[i];
       if ((font.familyName + " " + font.styleName + " " + font.postScriptName).toLowerCase().indexOf(query) < 0) continue;

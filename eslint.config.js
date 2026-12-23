@@ -3,7 +3,7 @@ import tseslint from "typescript-eslint";
 
 const extendScript = Object.fromEntries(
   [
-    "$", "app", "File", "Folder", "Shape", "MarkerValue", "KeyframeEase", "ImportOptions", "ImportAsType", "CloseOptions", "PREFType",
+    "$", "app", "File", "Folder", "Shape", "MarkerValue", "KeyframeEase", "ImportOptions", "ImportAsType", "CloseOptions",
     "CompItem", "FolderItem", "SolidSource", "PlaceholderSource", "TextLayer", "ShapeLayer", "CameraLayer", "LightLayer",
     "BlendingMode", "TrackMatteType", "MaskMode", "ParagraphJustification", "PropertyType", "PropertyValueType",
     "KeyframeInterpolationType", "RQItemStatus",

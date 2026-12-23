@@ -24,7 +24,7 @@ export function outputTools({ tool, bridge, config }: ToolContext): void {
 
   tool(
     "get_frames",
-    `See a composition as images, with all layers and effects applied (up to ${MAX_FRAMES}). Use it to check your work.`,
+    `See a composition as images, with all layers and effects applied (up to ${MAX_FRAMES}). The background color is left transparent. Use it to check your work.`,
     READ,
     {
       compId,

@@ -3,6 +3,8 @@
 var PROTOCOL = 1;
 var POLL_MS = 100;
 var HEARTBEAT_MS = 2000;
+/** How long to wait after After Effects refused to write a file. */
+var RETRY_MS = 10000;
 /** Commands that change nothing, so they need no undo step. */
 var READ_ONLY = {
   status: true, list_items: true, get_composition: true, list_properties: true, get_property: true, list_fonts: true,
@@ -12,11 +14,8 @@ var READ_ONLY = {
 var home = $.getenv("USERPROFILE") || $.getenv("HOME") || Folder("~").fsName;
 var root = home + "/.after-effects-mcp/bridge";
 var lastBeat = 0;
+var pausedUntil = 0;
 var running = false;
-
-function mayWriteFiles() {
-  return app.preferences.getPrefAsLong("Main Pref Section v2", "Pref_SCRIPTING_FILE_NETWORK_SECURITY", PREFType.PREF_Type_MACHINE_INDEPENDENT) === 1;
-}
 
 function makeFolder(path) {
   var folder = new Folder(path);
@@ -45,7 +44,7 @@ function beat(busy) {
   lastBeat = new Date().getTime();
   var status = { protocol: PROTOCOL, time: lastBeat / 1000, version: app.version };
   if (busy) status.busy = busy;
-  writeText(root + "/status.json", stringify(status));
+  return writeText(root + "/status.json", stringify(status));
 }
 
 function attempt(run) {
@@ -91,13 +90,16 @@ function runRequest(id, request) {
 
 function tick() {
   // A dialog or a render can let the next task start before this one is done.
-  if (running || !mayWriteFiles()) return;
+  if (running || new Date().getTime() < pausedUntil) return;
   running = true;
   try {
     if (new Date().getTime() - lastBeat >= HEARTBEAT_MS) {
       makeFolder(root + "/responses");
       makeFolder(root + "/jobs");
-      beat();
+      // Set first, because a refused write can also throw.
+      pausedUntil = new Date().getTime() + RETRY_MS;
+      if (!beat()) return;
+      pausedUntil = 0;
     }
     var files = makeFolder(root + "/requests").getFiles("*.json");
     files.sort(function (a, b) {

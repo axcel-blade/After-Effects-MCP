@@ -49,6 +49,9 @@ describe("layers", () => {
     const { layers } = await h.call("split_layer", { id: a.id, time: 4 });
     expect(layers.map((l: { in: number; out: number }) => [l.in, l.out])).toEqual([[0, 4], [4, 10]]);
     await expect(h.call("split_layer", { id: a.id, time: 9 })).rejects.toThrow("inside the layer");
+    expect((await h.call("update_layers", { layers: [{ id: layers[1].id, in: 5 }] })).layers[0]).toMatchObject({ in: 5, out: 10 });
+    await expect(h.call("update_layers", { layers: [{ id: layers[1].id, in: 11 }] })).rejects.toThrow("before out");
+    await h.call("update_layers", { layers: [{ id: layers[1].id, in: 4 }] });
 
     const other = await h.call("create_composition", { name: "Other" });
     expect((await h.call("duplicate_layers", { ids: [a.id], compId: other.id })).layers[0].index).toBe(1);

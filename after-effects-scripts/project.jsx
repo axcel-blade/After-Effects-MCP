@@ -136,9 +136,9 @@ function setCompFields(comp, params) {
   if (has(params.workArea)) {
     var end = params.workArea.start + params.workArea.duration;
     if (end > comp.duration + comp.frameDuration / 2) fail("INVALID_INPUT", "The work area ends after the composition");
-    // The start is limited by the current length, so make room first.
+    // After Effects keeps the end when the start changes, and ignores a start after the end.
     comp.workAreaStart = 0;
-    comp.workAreaDuration = comp.frameDuration;
+    comp.workAreaDuration = comp.duration;
     comp.workAreaStart = params.workArea.start;
     comp.workAreaDuration = Math.min(params.workArea.duration, comp.duration - params.workArea.start);
   }

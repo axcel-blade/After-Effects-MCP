@@ -19,7 +19,7 @@ This project is not affiliated with Adobe.
 AI client ──stdio──> MCP server ──files in ~/.after-effects-mcp──> bridge script ──> After Effects
 ```
 
-> **New, and not yet tested in After Effects.** So far it has run only against a simulated After Effects. Work on a copy of your project, and
+> **New.** Every tool works in After Effects 27 on Windows, but older versions and macOS are untested. Work on a copy of your project, and
 > see the [test report](docs/TEST_REPORT.md).
 
 ## Install

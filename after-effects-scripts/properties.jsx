@@ -260,8 +260,10 @@ commands.list_effects = function (params) {
   var query = params.query.toLowerCase();
   var effects = [];
   var total = 0;
-  for (var i = 0; i < app.effects.length; i++) {
-    var effect = app.effects[i];
+  // Reading the list from After Effects is slow, so do it once.
+  var all = app.effects;
+  for (var i = 0; i < all.length; i++) {
+    var effect = all[i];
     // Effects without a category are hidden in After Effects.
     if (!effect.category) continue;
     if ((effect.displayName + " " + effect.matchName + " " + effect.category).toLowerCase().indexOf(query) < 0) continue;

@@ -492,7 +492,7 @@ _Can remove or replace work._
 
 ## `get_frames`
 
-See a composition as images, with all layers and effects applied (up to 6). Use it to check your work.
+See a composition as images, with all layers and effects applied (up to 6). The background color is left transparent. Use it to check your work.
 
 _Read-only._
 

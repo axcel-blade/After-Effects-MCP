@@ -249,9 +249,7 @@ class FootageItem extends Item {
 
 export class Layer extends Prop {
   id = nextId++;
-  startTime = 0;
-  inPoint = 0;
-  outPoint: number;
+  private span = { start: 0, in: 0, out: 0 };
   stretch = 100;
   parent: Layer | null = null;
   solo = false;
@@ -269,7 +267,7 @@ export class Layer extends Prop {
   canSetCollapseTransformation = false;
   constructor(public containingComp: CompItem, name: string, readonly source: any = null) {
     super(name, "ADBE AV Layer", PropertyType.NAMED_GROUP!);
-    this.outPoint = containingComp.duration;
+    this.span.out = containingComp.duration;
     this.add(
       group("Transform", "ADBE Transform Group", leaf("Anchor Point", "ADBE Anchor Point", "ThreeD_SPATIAL", [0, 0, 0]), leaf("Position", "ADBE Position", "ThreeD_SPATIAL", [0, 0, 0]),
         leaf("Scale", "ADBE Scale", "ThreeD", [100, 100, 100]), leaf("Rotation", "ADBE Rotate Z", "OneD", 0), leaf("Opacity", "ADBE Opacity", "OneD", 100)),
@@ -277,6 +275,26 @@ export class Layer extends Prop {
       indexed("Masks", "ADBE Mask Parade", (n) => (n === "ADBE Mask Atom" ? mask() : undefined)),
       leaf("Marker", "ADBE Marker", "MARKER", undefined),
     );
+  }
+  // As in After Effects: the start moves the whole layer, and the in point moves the out point.
+  get startTime() {
+    return this.span.start;
+  }
+  set startTime(time: number) {
+    const by = time - this.span.start;
+    this.span = { start: time, in: this.span.in + by, out: this.span.out + by };
+  }
+  get inPoint() {
+    return this.span.in;
+  }
+  set inPoint(time: number) {
+    this.span = { ...this.span, in: time, out: this.span.out + time - this.span.in };
+  }
+  get outPoint() {
+    return this.span.out;
+  }
+  set outPoint(time: number) {
+    this.span.out = time;
   }
   get index() {
     return this.containingComp.stack.indexOf(this) + 1;
@@ -313,8 +331,7 @@ export class CompItem extends Item {
   stack: Layer[] = [];
   bgColor = [0, 0, 0];
   time = 0;
-  workAreaStart = 0;
-  workAreaDuration: number;
+  private area = { start: 0, duration: 0 };
   motionBlur = false;
   hasVideo = true;
   resolutionFactor = [1, 1];
@@ -322,7 +339,22 @@ export class CompItem extends Item {
   markerProperty = leaf("Marker", "ADBE Marker", "MARKER", undefined);
   constructor(name: string, public width: number, public height: number, public pixelAspect: number, public duration: number, public frameRate: number) {
     super(name);
-    this.workAreaDuration = duration;
+    this.area.duration = duration;
+  }
+  // As in After Effects: the start keeps the end, and is ignored when it is not before the end.
+  get workAreaStart() {
+    return this.area.start;
+  }
+  set workAreaStart(time: number) {
+    const end = this.area.start + this.area.duration;
+    if (time < this.area.start) this.area.start = time;
+    else if (time < end) this.area = { start: time, duration: end - time };
+  }
+  get workAreaDuration() {
+    return this.area.duration;
+  }
+  set workAreaDuration(duration: number) {
+    this.area.duration = duration;
   }
   get frameDuration() {
     return 1 / this.frameRate;
@@ -445,7 +477,7 @@ class FakeProject {
 
 let project: FakeProject;
 /** Set by a test to change how the next calls behave, or read to see what they did. */
-export const faults = { renderMs: 0, stopRender: false, mayWrite: true, frameFactors: [] as number[], rendered: [] as string[], undo: [] as string[], openGroups: 0 };
+export const faults = { renderMs: 0, stopRender: false, frameFactors: [] as number[], rendered: [] as string[], undo: [] as string[], openGroups: 0 };
 
 const font = (postScriptName: string, familyName: string, styleName: string) => ({ postScriptName, familyName, styleName });
 const FONTS = [[font("ArialMT", "Arial", "Regular"), font("Arial-BoldMT", "Arial", "Bold")], [font("Georgia", "Georgia", "Regular")]];
@@ -454,12 +486,11 @@ export let app: any;
 
 /** Runs the built bridge script. Returns the simulated app and a function that stops its loop. */
 export function startAfterEffects(script: string, home: string) {
-  Object.assign(faults, { renderMs: 0, stopRender: false, mayWrite: true, frameFactors: [], rendered: [], undo: [], openGroups: 0 });
+  Object.assign(faults, { renderMs: 0, stopRender: false, frameFactors: [], rendered: [], undo: [], openGroups: 0 });
   const timers = new Map<number, NodeJS.Timeout>();
   const $: any = { getenv: (name: string) => (name === "USERPROFILE" ? home : null) };
   app = {
     version: "27.0.1x1", isoLanguage: "en_US",
-    preferences: { getPrefAsLong: () => (faults.mayWrite ? 1 : 0) },
     fonts: { allFonts: FONTS, getFontsByPostScriptName: (name: string) => FONTS.flat().filter((f) => f.postScriptName === name) },
     effects: [
       { displayName: "Gaussian Blur", matchName: "ADBE Gaussian Blur 2", category: "Blur & Sharpen" },
@@ -485,7 +516,7 @@ export function startAfterEffects(script: string, home: string) {
   const context = createContext({
     $, app, File: FakeFile, Folder: FakeFolder, Shape, MarkerValue, KeyframeEase, CompItem, FolderItem, SolidSource, PlaceholderSource,
     TextLayer, ShapeLayer, CameraLayer, LightLayer, PropertyType, PropertyValueType, KeyframeInterpolationType, RQItemStatus, BlendingMode,
-    TrackMatteType, MaskMode, ParagraphJustification, CloseOptions: {}, PREFType: {}, ImportAsType: { FOOTAGE: 1, COMP: 2, COMP_CROPPED_LAYERS: 3 },
+    TrackMatteType, MaskMode, ParagraphJustification, CloseOptions: {}, ImportAsType: { FOOTAGE: 1, COMP: 2, COMP_CROPPED_LAYERS: 3 },
     ImportOptions: class {
       constructor(readonly file: FakeFile) {}
       canImportAs = () => true;

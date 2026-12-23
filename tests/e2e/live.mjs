@@ -129,6 +129,7 @@ if (clip) {
 await run("delete_layers", { ids: [camera.id, light.id, adjust.id, nul.id] }, (r) => r.deleted.length === 4);
 await run("duplicate_layers", { ids: [solid.id] }, (r) => r.layers[0].id !== solid.id && r.layers[0].name.startsWith("Solid"));
 await run("split_layer", { id: solid.id, time: 3 }, (r) => close(r.layers[0].out, 3) && close(r.layers[1].in, 3) && close(r.layers[1].out, 6));
+await run("update_layers", { layers: [{ id: solid.id, in: 1 }] }, ({ layers: [a] }) => close(a.in, 1) && close(a.out, 3));
 
 await run("add_markers", { markers: [{ time: 1, comment: "Beat", duration: 0.4, label: 2 }, { time: 3, comment: "Ende ü" }] }, (r) => r.markers.length === 2 && close(r.markers[0].duration, 0.4));
 await run("add_markers", { layerId: text.id, markers: [{ time: 1.2, comment: "Layer" }] }, (r) => close(r.markers[0].time, 1.2));
