@@ -29,6 +29,8 @@ The installer downloads the latest release, checks its SHA-256, and installs it 
 `~/Library/Application Support/AfterEffectsMCP`. It then installs the bridge script and adds the server to the
 [MCP clients it finds](CLIENTS.md).
 
+On Windows, the installer also installs Node.js, pnpm and Python if they are missing, with winget and npm. On macOS, it installs Node.js with Homebrew, and pnpm.
+
 ## From source
 
 ```powershell
