@@ -19,6 +19,9 @@ the feathered mask, trim paths and the video background were right.
 
 Sample file: [Sintel trailer, 480p](https://download.blender.org/durian/trailer/), © Blender Foundation, CC BY 3.0.
 
+Setup was tested with a restart: with After Effects closed and the file access setting off, `install-bridge --allow-file-access` turned it on.
+After Effects then started normally, the bridge connected from the Startup folder within 11 seconds, and all 82 checks passed again.
+
 ## Problems found in After Effects and fixed
 
 | Problem | Now |
@@ -31,7 +34,6 @@ Sample file: [Sintel trailer, 480p](https://download.blender.org/durian/trailer/
 
 ## Not tested
 
-- Loading the bridge script from the Startup folder when After Effects starts. In this test it was loaded into the running application.
-- `install-bridge --allow-file-access` followed by a start of After Effects. The change to the file is tested on a copy of real preferences.
+- The installers' question about file access, and turning the setting on under macOS.
 - After Effects 2022 to 2026.
 - Installing from the release ZIP, and anything on macOS except the syntax of its scripts.
