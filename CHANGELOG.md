@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Fixed: `apply_effect`, `list_properties` and `get_property` failed for effects with a value that scripts cannot read, such as Hue/Saturation.
+- Fixed: a new text layer could take over the style of the text that was selected before, such as its letter spacing.
+- `add_shape` now says that a new shape goes behind the earlier ones.
+
 ## 1.0.0 — 2026-12-23
 
 - MCP server for After Effects 2022 (22.0) and later with 41 tools: projects and items, compositions, layers, text and fonts, shapes, masks,
