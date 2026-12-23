@@ -38,13 +38,15 @@ function valueType(property) {
   return enumName(PropertyValueType, VALUE_TYPES, property.propertyValueType);
 }
 
-/** A value as JSON, or undefined when a script cannot read it. */
+/** Some effects have properties, such as Channel Range, whose value After Effects refuses to read. */
+function isReadable(property) {
+  var type = property.propertyValueType;
+  return type !== PropertyValueType.NO_VALUE && type !== PropertyValueType.CUSTOM_VALUE && type !== PropertyValueType.MARKER;
+}
+
+/** A value as JSON. */
 function readValue(property, value) {
   switch (property.propertyValueType) {
-    case PropertyValueType.NO_VALUE:
-    case PropertyValueType.CUSTOM_VALUE:
-    case PropertyValueType.MARKER:
-      return undefined;
     case PropertyValueType.SHAPE:
       return { vertices: value.vertices, inTangents: value.inTangents, outTangents: value.outTangents, closed: value.closed };
     case PropertyValueType.TEXT_DOCUMENT:
@@ -62,7 +64,7 @@ function describeProperty(property) {
     return out;
   }
   out.type = valueType(property);
-  out.value = readValue(property, property.value);
+  if (isReadable(property)) out.value = readValue(property, property.value);
   if (property.numKeys) out.keyframes = property.numKeys;
   if (property.canSetExpression && property.expression) out.expression = property.expression;
   if (property.hasMin) out.min = property.minValue;
@@ -100,13 +102,13 @@ function interpolationName(type) {
 commands.get_property = function (params) {
   var property = leafProperty(layerById(params.layerId), params.path);
   var out = describeProperty(property);
-  if (has(params.time)) out.valueAtTime = readValue(property, property.valueAtTime(params.time, false));
+  if (has(params.time) && isReadable(property)) out.valueAtTime = readValue(property, property.valueAtTime(params.time, false));
   if (property.numKeys) {
     out.keyframes = [];
     for (var i = 1; i <= property.numKeys; i++) {
       out.keyframes.push({
         time: property.keyTime(i),
-        value: readValue(property, property.keyValue(i)),
+        value: isReadable(property) ? readValue(property, property.keyValue(i)) : undefined,
         "in": interpolationName(property.keyInInterpolationType(i)),
         "out": interpolationName(property.keyOutInterpolationType(i))
       });
@@ -128,7 +130,7 @@ function toValue(property, value) {
     return doc;
   }
   if (typeof value === "string" || (value && value.vertices)) fail("INVALID_INPUT", '"' + property.name + '" needs a number or a list of numbers');
-  if (readValue(property, property.value) === undefined) fail("UNSUPPORTED", 'Scripts cannot set "' + property.name + '"');
+  if (!isReadable(property)) fail("UNSUPPORTED", 'Scripts cannot set "' + property.name + '"');
   if (typeof value === "boolean") return value ? 1 : 0;
   return value;
 }

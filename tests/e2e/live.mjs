@@ -107,6 +107,9 @@ const mask = await run("add_mask", { layerId: solid.id, kind: "ellipse", center:
 await run("add_mask", { layerId: solid.id, kind: "rectangle", center: [200, 150], size: [60, 60], mode: "subtract" });
 await run("get_property", { layerId: solid.id, path: [...mask.path, "ADBE Mask Shape"] }, (r) => r.value.vertices.length === 4 && close(r.value.vertices[0], [200, 50]));
 await run("list_effects", { query: "gaussian" }, (r) => r.effects.some((e) => e.matchName === "ADBE Gaussian Blur 2"));
+// Hue/Saturation has a property that scripts cannot read.
+const hue = await run("apply_effect", { layerId: solid.id, effect: "ADBE HUE SATURATION" }, (r) => r.properties.length > 5);
+await run("remove_property", { layerId: solid.id, path: hue.path });
 const blur = await run("apply_effect", { layerId: solid.id, effect: "ADBE Gaussian Blur 2", name: "Soft" }, (r) => r.name === "Soft" && r.properties.length > 0);
 await run("set_properties", { changes: [{ layerId: solid.id, path: blur.properties[0].path, value: 12 }, { layerId: solid.id, path: [TRANSFORM, "ADBE Opacity"], value: 70 }] }, (r) => close(r.properties[0].value, 12) && close(r.properties[1].value, 70));
 await run("update_property", { layerId: solid.id, path: blur.path, enabled: false, name: "Off" }, (r) => r.enabled === false && r.name === "Off");
