@@ -1,0 +1,31 @@
+title: "[Show] "
+labels: ["show-and-tell"]
+body:
+  - type: textarea
+    id: built
+    attributes:
+      label: What I built
+      description: An animation, a title, a workflow... made with After Effects MCP.
+    validations:
+      required: true
+  - type: textarea
+    id: prompt
+    attributes:
+      label: Prompt or brief
+      description: What you asked the AI (Claude, Cursor, ...) to do.
+  - type: textarea
+    id: images
+    attributes:
+      label: Screenshots / exports
+      description: Drag in renders or screenshots.
+  - type: textarea
+    id: tips
+    attributes:
+      label: Tips for others
+      description: Tools, wording or settings that worked well.
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: After Effects MCP, After Effects and AI client versions.
+      placeholder: "After Effects MCP 1.0.0, After Effects 27.0.1, Claude Desktop"
