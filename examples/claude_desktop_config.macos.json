@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "after-effects": {
+      "command": "node",
+      "args": [
+        "/absolute/path/to/After-Effects-MCP/dist/index.js"
+      ]
+    }
+  }
+}

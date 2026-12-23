@@ -1,0 +1,11 @@
+{
+  "servers": {
+    "after-effects": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "C:\\path\\to\\After-Effects-MCP\\dist\\index.js"
+      ]
+    }
+  }
+}
