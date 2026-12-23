@@ -41,10 +41,11 @@ function stringify(value) {
   return "{" + parts.join(",") + "}";
 }
 
-/** Only text that is pure JSON reaches eval. This is the check from Douglas Crockford's json2.js. */
+/** Only text that is pure JSON reaches eval. This is the check from Douglas Crockford's json2.js.
+ * ExtendScript ends a regular expression at a / inside brackets unless it is escaped. */
 function parseJson(text) {
   var rest = text
-    .replace(/\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4})/g, "@")
+    .replace(/\\(?:["\\\/bfnrt]|u[0-9a-fA-F]{4})/g, "@")
     .replace(/"[^"\\\n\r]*"|true|false|null|-?\d+(?:\.\d*)?(?:[eE][+-]?\d+)?/g, "]")
     .replace(/(?:^|:|,)(?:\s*\[)+/g, "");
   if (!/^[\],:{}\s]*$/.test(rest)) fail("BAD_REQUEST", "The request is not valid JSON");

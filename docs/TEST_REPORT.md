@@ -8,8 +8,14 @@
 | Check | Result |
 |---|---|
 | Type check, lint and build | Pass |
-| 31 tests against a simulated After Effects ([TESTING.md](TESTING.md)) | Pass |
+| 32 tests against a simulated After Effects ([TESTING.md](TESTING.md)) | Pass |
 | The built server starts and lists 41 tools | Pass |
+
+## Problems found in After Effects and fixed
+
+| Problem | Now |
+|---|---|
+| The bridge script did not load: ExtendScript ends a regular expression at an unescaped `/` inside brackets | Loads. Covered by a unit test. |
 
 ## Not tested
 

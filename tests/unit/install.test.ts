@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
@@ -27,4 +27,13 @@ it("explains what to do when After Effects was never started", async () => {
 it("offers the blending modes that the script knows", () => {
   const source = /BLENDING_MODES = \[([^\]]+)\]/.exec(readFileSync(join(SCRIPTS_DIR, "common.jsx"), "utf8"))![1]!;
   expect([...source.matchAll(/"(\w+)"/g)].map((m) => m[1]!.toLowerCase())).toEqual([...BLENDING_MODES]);
+});
+
+it("escapes / inside brackets, where ExtendScript would end the regular expression", () => {
+  for (const name of readdirSync(SCRIPTS_DIR)) {
+    const patterns = readFileSync(join(SCRIPTS_DIR, name), "utf8").matchAll(/(?:\(|return |, )\/((?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n[])+)\/[gim]*[,.)]/g);
+    for (const [, pattern] of patterns) {
+      for (const [set] of pattern!.matchAll(/\[(?:\\.|[^\]\\])*\]/g)) expect(set.replace(/\\./g, ""), `${name}: ${pattern}`).not.toContain("/");
+    }
+  }
 });

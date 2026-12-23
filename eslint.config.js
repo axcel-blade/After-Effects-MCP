@@ -19,7 +19,7 @@ export default tseslint.config(
     // The built script is one ES3 file inside a function, so lint it as a whole.
     files: ["dist/after-effects-mcp.jsx"],
     languageOptions: { ecmaVersion: 3, sourceType: "script", globals: extendScript },
-    rules: { "@typescript-eslint/no-unused-vars": ["error", { caughtErrors: "none" }], "no-var": "off", "no-prototype-builtins": "off" },
+    rules: { "@typescript-eslint/no-unused-vars": ["error", { caughtErrors: "none" }], "no-var": "off", "no-prototype-builtins": "off", "no-useless-escape": "off" },
   },
   { files: ["**/*.mjs"], languageOptions: { globals: { console: "readonly", process: "readonly", Buffer: "readonly" } } },
 );

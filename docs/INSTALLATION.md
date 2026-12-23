@@ -45,7 +45,8 @@ config to add to your [MCP client](CLIENTS.md).
 The installers copy the bridge script to `Scripts/Startup` in After Effects' settings folder, for every version that has been started once.
 On Windows that is `%APPDATA%\Adobe\After Effects\<version>`, on macOS `~/Library/Preferences/Adobe/After Effects/<version>`.
 
-1. In After Effects, open **Edit > Preferences > Scripting & Expressions** (macOS: **After Effects > Settings**) and turn on
+1. In After Effects, leave the Home screen with **New project**, because Preferences is disabled there. Open
+   **Edit > Preferences > Scripting & Expressions** (macOS: **After Effects > Settings**) and turn on
    **Allow Scripts to Write Files and Access Network**. The script needs it to answer the server. It applies to every script you run in
    After Effects, so run only scripts you trust.
 2. Restart After Effects.
