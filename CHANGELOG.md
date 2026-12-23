@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Added
+
+- The macOS installer installs Node.js and pnpm if they are missing. Node.js needs Homebrew.
+
+### Fixed
+
+- The Windows installer now works on a computer with the default PowerShell script policy, where installing pnpm was blocked.
+- The Windows installer no longer stops with an error when `python` is only the Microsoft Store placeholder. It now installs Python.
+- The installers install pnpm 10, the version the project uses, instead of the newest one.
+- The Windows installer keeps the PATH entries of the current session after it installs a program.
+
 ## 1.0.1 — 2026-12-23
 
 - Fixed: `apply_effect`, `list_properties` and `get_property` failed for effects with a value that scripts cannot read, such as Hue/Saturation.
