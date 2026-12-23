@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.0.1 — 2026-12-23
+
 - Fixed: `apply_effect`, `list_properties` and `get_property` failed for effects with a value that scripts cannot read, such as Hue/Saturation.
 - Fixed: a new text layer could take over the style of the text that was selected before, such as its letter spacing.
 - `add_shape` now says that a new shape goes behind the earlier ones.
