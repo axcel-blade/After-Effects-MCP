@@ -1,6 +1,6 @@
 {
   "name": "after-effects-mcp",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "MCP server for Adobe After Effects: build compositions, animate layers, add text, shapes and effects, look at frames, and render.",
   "type": "module",
   "main": "dist/index.js",
