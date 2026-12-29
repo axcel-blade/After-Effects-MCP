@@ -66,5 +66,24 @@ If not, run `scripts\diagnostics.ps1` (macOS: `./scripts/diagnostics.sh`) and se
 
 ## Uninstall
 
-Delete `after-effects-mcp.jsx` from the `Scripts/Startup` folder, the install folder and `~/.after-effects-mcp`, and remove the
-`after-effects` entry from your MCP client's config. Turn the After Effects setting off again if nothing else needs it.
+Quit your AI clients first. The installer also removes what it installed.
+
+Windows (PowerShell):
+
+```powershell
+& ([scriptblock]::Create((irm https://axcel-blade.github.io/After-Effects-MCP/install.ps1))) -Uninstall
+```
+
+macOS (Terminal):
+
+```bash
+curl -fsSL https://axcel-blade.github.io/After-Effects-MCP/install.sh | bash -s -- --uninstall
+```
+
+This removes the install folder, its `after-effects` entries in your MCP clients, and its script in After Effects. Client entries that start another copy of the server
+stay, and so do your documents, files in the install folder's `output`, Node.js and pnpm. For a custom folder, add
+`-InstallDir` (macOS: `--dir`).
+
+If nothing else needs it, turn off **Allow Scripts to Write Files and Access Network** in After Effects.
+
+If you installed from source, remove the `after-effects` entry from your clients and what the server put in After Effects, then delete the project folder.
