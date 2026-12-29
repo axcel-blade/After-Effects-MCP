@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The list of limitations says that macOS is not tested in After Effects.
+
 ## 1.2.0 — 2026-12-29
 
 - The installers can remove After Effects MCP again: `-Uninstall` on Windows, `--uninstall` on macOS.
