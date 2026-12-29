@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.2.1 — 2026-12-29
+
+- The website shows the After Effects logo letters instead of those of Premiere Pro.
+- The website has instructions to uninstall, for Windows and macOS.
+- The list of limitations says that macOS is not tested in After Effects.
+
 ## 1.2.0 — 2026-12-29
 
 - The installers can remove After Effects MCP again: `-Uninstall` on Windows, `--uninstall` on macOS.
