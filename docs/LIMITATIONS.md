@@ -12,6 +12,7 @@ These come from After Effects' scripting:
 
 These are limits of this project:
 
+- **macOS is not tested in After Effects.** CI runs the server, its simulated tests and the installer there.
 - Expressions are set only in projects that use the JavaScript expression engine ([SECURITY.md](SECURITY.md)).
 - Templates for the Essential Graphics panel (.mogrt), Media Encoder and the 3D model tools are not supported.
 - `get_frames` returns up to 6 frames, and `list_properties` up to 400 properties.
