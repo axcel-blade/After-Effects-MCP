@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The website shows the steps after installing under both Windows and macOS.
+
 ## 1.2.1 — 2026-12-29
 
 - The website shows the After Effects logo letters instead of those of Premiere Pro.
